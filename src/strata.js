@@ -3,8 +3,8 @@ import { PAY } from './physics.js';
 export const D0 = 1200, D1 = 3700;
 // Lithologies in the colours geologists print them in: sand yellow, limestone blue, shale grey-green.
 const L = {
-  ooze: ['#7d8a78', 0, .15], shale: ['#59695f', 0, .2], darkshale: ['#35423f', 0, .1], silt: ['#a18661', 1, .45],
-  sand: ['#d8ab4e', 1, .7], lime: ['#5b9ab5', 2, 1], marl: ['#8aa58c', 2, .6], red: ['#a5573c', 1, .5], pay: ['#e2b552', 1, .75],
+  ooze: ['#8b8f7c', 1, .15], shale: ['#5a675f', 0, .2], darkshale: ['#39423f', 0, .1], silt: ['#a18661', 1, .45],
+  sand: ['#cfa050', 2, .7], lime: ['#9fb7bd', 3, 1], marl: ['#a3aa93', 3, .6], red: ['#9c553b', 1, .5], pay: ['#d6a650', 2, .75],
 };
 let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
 const seqs = [[1200, ['ooze', 'shale', 'ooze', 'silt']], [1420, ['shale', 'silt', 'sand', 'shale', 'marl']], [1900, ['lime', 'marl', 'lime', 'shale']],
@@ -24,7 +24,7 @@ export function strataTextures() {
     const [hex, type, hard] = L[layers[li][2]], v = .88 + .24 * ((li * 0.618) % 1);
     c.set(hex); c.convertLinearToSRGB();
     a.set([c.r * v * 255, c.g * v * 255, c.b * v * 255].map(x => Math.min(255, x)), i * 4); a[i * 4 + 3] = 255;
-    b.set([type * 100, hard * 255, 0, 255], i * 4);
+    b.set([type * 60, hard * 255, (li * 47) % 256, 255], i * 4);
   }
   const mk = (arr, srgb, f) => { const t = new THREE.DataTexture(arr, N, 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = f; t.needsUpdate = true; return t; };
   return { colour: mk(a, true, THREE.LinearFilter), info: mk(b, false, THREE.NearestFilter), css: d => { const l = layers.find(x => x[1] > d) ?? layers.at(-1); return L[l[2]][0]; } };

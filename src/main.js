@@ -2,6 +2,7 @@ import Lenis from 'lenis';
 import * as P from './physics.js';
 import { layers } from './strata.js';
 import { createWorld } from './world.js';
+import { toggleSound, updateSound, audio } from './sound.js';
 import { sim, initInstruments, drawMud, drawLog, drawNode, ascent, endLine } from './instruments.js';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -29,8 +30,8 @@ const sections = [...document.querySelectorAll('section')].map(el => ({ el, h: +
 sections.forEach(s => s.el.style.height = s.h * 100 + 'vh');
 let tops = [], vh = innerHeight, dirty = true;
 const ROWS = [[0, 'Engineering economics', 'Is this well worth drilling at all?', 'Asset manager'], [600, 'Fluid mechanics', 'What does a column of fluid do to pressure?', 'Everyone'], [1200, 'Well control', 'What happens when the well pushes back?', 'Drilling engineer'], [1650, 'Petroleum geology', 'Where did the oil come from, and what trapped it?', 'Geologist'], [2600, 'Drilling engineering', 'How do we get there without losing the hole?', 'Drilling engineer'], [3400, 'Formation evaluation', 'What is in the rock we can’t see?', 'Petrophysicist'], [3432, 'Reservoir engineering', 'How much is there, and how fast will it move?', 'Reservoir engineer'], [3445, 'Well completions', 'How do we connect the reservoir to the pipe?', 'Completions engineer'], [3470, 'Production engineering', 'Will it reach the surface, and for how long?', 'Production engineer']];
-let world = null; try { world = createWorld($('world'), coarse); } catch (e) { console.warn('WebGL unavailable', e); root.classList.add('nogl'); }
-const COL = { ooze: '#7d8a78', shale: '#59695f', darkshale: '#35423f', silt: '#a18661', sand: '#d8ab4e', lime: '#5b9ab5', marl: '#8aa58c', red: '#a5573c', pay: '#f0bd3c' };
+let world = null;
+const COL = { ooze: '#7d8a78', shale: '#59695f', darkshale: '#35423f', silt: '#a18661', sand: '#d8ab4e', lime: '#9fb7bd', marl: '#a3aa93', red: '#a5573c', pay: '#f0bd3c' };
 const colAt = d => d < 1200 ? '#1d7577' : COL[layers.find(l => l[1] > d)[2]];
 $('rows').innerHTML = ROWS.map(r => `<tr style="--c:${colAt(r[0])}"><td>${r[0] ? r[0].toLocaleString('en-GB') + ' m' : 'Surface'}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 
@@ -49,27 +50,40 @@ initInstruments(() => { dirty = true; });
 measure(); document.fonts?.ready.then(measure);
 
 function where() { const y = scrollY; let i = sections.length - 1; while (i > 0 && tops[i] > y) i--; return i + Math.min(1.4, (y - tops[i]) / (sections[i].h * vh)); }
-let resizeNext = false, last = 0, prevT = -1, slow = 0, frames = 0, wq = -1;
+let resizeNext = false, last = 0, prevT = -1, slow = 16, wq = -1, wi = -1, still = 0;
 function frame(now) {
   requestAnimationFrame(frame); lenis?.raf(now); const dt = Math.min(.05, (now - last) / 1000 || .016); const raw = now - last; last = now; if (resizeNext) { resizeNext = false; measure(); }
   const t = where(), i = Math.floor(Math.min(t, 10.999)), p = t - i, onPaper = scrollY > $('degree').offsetTop - 60; root.classList.toggle('onpaper', onPaper); root.classList.toggle('onsky', t < .8);
-  if (scrollY > $('degree').offsetTop + 10) return;                      // scene fully covered: rest the GPU
+  if (scrollY > $('degree').offsetTop + 10) { if (world) updateSound(stateAt(10.9), sim, true); return; }                      // scene fully covered: rest the GPU
   const moved = Math.abs(t - prevT) > 1e-5 || dirty; const depth = at('depth', t);
   if (moved) {
     for (let j = Math.max(0, i - 1); j <= Math.min(10, i + 1); j++) for (const q of sections[j].beats) { const x = t - j, f = Math.min(.07, (q.z - q.a) * .3), inn = ss(q.a, q.a + f, x), out = 1 - ss(q.z - f, q.z, x), o = q.a < 0 ? out : inn * out; const k = q.a < 0 ? 1 - out : x < (q.a + q.z) / 2 ? 1 - inn : out - 1; q.b.style.opacity = o; q.b.style.visibility = o > .01 ? 'visible' : 'hidden'; q.b.style.setProperty('--k', k.toFixed(3)); }
     if (Math.abs(t - prevT) > 1.5) for (let j = 0; j < 11; j++) if (Math.abs(j - i) > 1) for (const q of sections[j].beats) { q.b.style.opacity = 0; q.b.style.visibility = 'hidden'; }
-    root.style.setProperty('--scrim', at('scrim', t));
+    $('scrim').style.opacity = at('scrim', t);
     if (i === 4) drawMud(at('bit', t)); if (i === 5) drawLog(depth); if (i === 8) drawNode();
     const pf = t >= 7.9 ? ascent(depth) : P.porePressure(Math.max(0, depth)); if (i >= 9) endLine();
-    const d = Math.max(0, depth), w = Math.round(125 - 63 * clamp(pf / 6700)); if (w !== wq) { wq = w; root.style.setProperty('--w', w + '%'); }
+    const d = Math.max(0, depth), w = Math.round((125 - 63 * clamp(pf / 6700)) / 3) * 3; if (w !== wq || i !== wi) { wq = w; wi = i; $('tag').style.setProperty('--w', w + '%'); for (const x of [sections[i], sections[i + 1]]) x?.el.style.setProperty('--w', w + '%'); }
     $('hDepth').textContent = Math.round(d).toLocaleString('en-GB'); $('hP').textContent = depth <= 0 ? '' : `${Math.round(pf).toLocaleString('en-GB')} psi`; $('hT').textContent = depth <= 0 ? '' : `${Math.round(P.temperature(d))} °C`;
     if (innerWidth > 760 && innerWidth > innerHeight) $('tag').style.top = clamp(d / 3560, .04, .95) * 100 + '%';
     prevT = t; dirty = false;
   }
   if (!world) return;
-  const s = { prod: t >= 7.955, tool: t < 5.025 ? 0 : t < 6.5 ? 1 : 2, mudOn: i === 4, liner: t > 6.5 }; for (const k in T) s[k] = at(k, t); s.depth = depth; if (reduce) s.orbit *= .3;
-  world.render(reduce ? dt * .35 : dt, s, sim);
-  // drop resolution on machines that can't keep up
-  if (++frames > 40 && raw < 400) { slow = slow * .95 + raw * .05; if (slow > 27 && world.quality > .55) { world.setQuality(world.quality * .8); resizeNext = true; slow = 16; frames = 0; } }
+  const s = stateAt(t); world.render(reduce ? dt * .35 : dt, s, sim); updateSound(s, sim, false);
+  // If the machine still can't keep up, drop resolution, but only while the page is at rest so the change is never felt.
+  still = moved ? 0 : still + 1; if (raw < 400) slow = slow * .97 + raw * .03;
+  if (still === 25 && slow > 24 && world.quality > .5) { world.setQuality(world.quality * .8); resizeNext = true; slow = 16; }
 }
-requestAnimationFrame(frame);
+function stateAt(t) { const s = { prod: t >= 7.955, tool: t < 5.025 ? 0 : t < 6.5 ? 1 : 2, mudOn: Math.floor(t) === 4, liner: t > 6.5 }; for (const k in T) s[k] = at(k, t); if (reduce) s.orbit *= .3; return s; }
+
+const bar = x => root.style.setProperty('--l', x);
+async function start() {
+  try {
+    world = await createWorld($('world'), coarse, x => bar(x * .7));
+    await world.warm([0, .5, .9, 1.2, 1.75, 2.4, 3.1, 3.6, 4.4, 4.8, 5.3, 5.99, 6.05, 6.5, 6.97, 7.2, 7.42, 7.7, 8.4, 9.3, 9.65, 9.85, 10, 10.4].map(stateAt), sim, x => bar(.7 + x * .3));
+    measure(); const ms = world.bench(stateAt(4.4), sim); if (ms > 15 && ms < 400) { world.setQuality(Math.max(.5, Math.sqrt(13 / ms))); measure(); }
+  } catch (e) { console.warn('3D scene unavailable', e); world = null; root.classList.add('nogl'); }
+  if (location.hash === '#probe') window.__tvd = { world, audio };
+  root.classList.remove('loading'); last = performance.now(); requestAnimationFrame(frame);
+}
+const sb = $('soundBtn'); sb.onclick = () => { const v = toggleSound(); sb.setAttribute('aria-pressed', v); sb.textContent = v ? 'Sound on' : 'Sound off'; };
+start();
