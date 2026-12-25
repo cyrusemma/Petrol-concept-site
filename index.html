@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>True Vertical Depth: petroleum engineering, drilled in order</title>
+<meta name="description" content="Scroll from the drill floor to 3,500 metres and back up with the oil. Every course in a petroleum engineering degree appears at the depth where you need it.">
+<meta name="theme-color" content="#0a1212">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2312211f'/%3E%3Cpath d='M12 0h8v20l-4 8-4-8z' fill='%23f0bd3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#degree">Skip the descent and read the course table</a>
+<canvas id="world" aria-hidden="true"></canvas><div class="scrim" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="#top">True Vertical Depth</a>
+  <button id="menuBtn" aria-expanded="false" aria-controls="menu">Chapters</button>
+</header>
+<nav id="menu" hidden aria-label="Chapters"></nav>
+
+<aside class="rail" aria-hidden="true"><canvas id="well"></canvas>
+  <div class="tag" id="tag"><b id="hDepth">0</b><i>m</i><span id="hP"></span><span id="hT"></span></div></aside>
+
+<main id="top">
+<section data-h="1.5" data-name="Drill floor"><div class="stage">
+  <div class="beat hero" data-a="-1" data-b=".55"><h1><span>True</span><span>Vertical</span><span>Depth</span></h1>
+  <p>A petroleum engineering degree, drilled in order. Go down as the bit. Come back up as the oil.</p></div>
+</div></section>
+
+<section data-h="2.6" data-name="Water"><div class="stage">
+  <div class="beat" data-a=".16" data-b=".5"><h2>First, 1,200&nbsp;metres of&nbsp;sea</h2><p>The riser connects ship to seabed. Everything the drillers send down and everything the well sends back travels inside it.</p></div>
+  <div class="beat" data-a=".58" data-b=".92"><h2>Water already weighs&nbsp;something</h2><p>Every 10&nbsp;metres adds about 15&nbsp;psi. That one idea, pressure from a column of fluid, runs the rest of this well.</p><p class="course">Fluid mechanics</p></div>
+</div></section>
+
+<section data-h="1.7" data-name="Seabed"><div class="stage">
+  <div class="beat" data-a=".05" data-b=".9"><h2>The last thing that can say&nbsp;no</h2><p>This is the blowout preventer. If the well pushes back harder than the mud can hold, its rams close around the pipe, or cut straight through it.</p><p class="course">Well control</p></div>
+</div></section>
+
+<section data-h="3.6" data-name="Rock"><div class="stage">
+  <div class="beat" data-a=".08" data-b=".36"><h2>Every layer was once the&nbsp;floor</h2><p>Mud settled, then sand, then the shells of small animals. You are drilling backwards through time.</p><p class="course">Petroleum geology</p></div>
+  <div class="beat" data-a=".42" data-b=".68"><h2>The bit grinds. The mud does the&nbsp;rest</h2><p>Drilling fluid goes down inside the pipe and returns outside it, carrying the cuttings, cooling the bit and holding the hole open.</p><p class="course">Drilling engineering</p></div>
+  <div class="beat" data-a=".74" data-b=".97"><h2>Look at the&nbsp;break</h2><p>On the left the layers no longer line up. That is a fault. It can seal oil in, or let it leak away.</p><p class="course">Structural geology</p></div>
+</div></section>
+
+<section data-h="4.6" data-name="Mud window"><div class="stage">
+  <div class="beat wide" data-a=".04" data-b=".97"><h2>Hold the well</h2><p>Too light and the rock pushes gas into your hole. Too heavy and you crack the rock and lose your mud. Keep the line between the curves as you drill.</p>
+    <div class="panel" id="mudPanel"><canvas id="mudChart" role="img" aria-label="Pore pressure and fracture gradient against depth, with your mud weight"></canvas>
+      <div class="ctl"><label for="mw">Mud weight <output id="mwOut"></output></label><input id="mw" type="range" min="8.4" max="14" step=".1" value="10.2"><p id="mudSay" role="status"></p></div></div></div>
+</div></section>
+
+<section data-h="3.8" data-name="Logs"><div class="stage">
+  <div class="beat wide" data-a=".08" data-b=".84"><h2>Find the oil without seeing&nbsp;it</h2><p>Nobody can look down here. You lower a tool on a cable and read what the rock does to radiation and electric current. Drag across the log.</p>
+    <div class="panel" id="logPanel"><canvas id="logChart" tabindex="0" role="slider" aria-label="Log depth" aria-valuemin="3380" aria-valuemax="3520"></canvas>
+      <div class="ctl"><p class="big" id="logSay" role="status"></p><p id="logNum"></p></div></div></div>
+</div></section>
+
+<section data-h="3.6" data-name="Pores"><div class="stage">
+  <div class="beat" data-a=".10" data-b=".36"><h2>There is no underground&nbsp;lake</h2><p>The oil sits between grains of sand, in gaps thinner than a hair. In the lab, rock slices are soaked in blue dye so the gaps show up.</p><p class="course">Petrophysics</p></div>
+  <div class="beat wide" data-a=".42" data-b=".88"><h2>Darcy’s law, with your hand on&nbsp;it</h2><p>Better-connected pores or a harder pull: either one moves more oil.</p>
+    <div class="panel slim"><div class="ctl"><label for="perm">Permeability <output id="permOut"></output></label><input id="perm" type="range" min="1" max="3" step=".01" value="2.3">
+      <label for="dd">Drawdown <output id="ddOut"></output></label><input id="dd" type="range" min="0" max="2500" step="50" value="1000">
+      <p class="big" id="darcySay" role="status"></p><p>The permeability you choose here is the reservoir you produce from later.</p><p class="course">Reservoir engineering</p></div></div></div>
+</div></section>
+
+<section data-h="2.6" data-name="Perforate"><div class="stage">
+  <div class="beat" data-a=".10" data-b=".38"><h2>The well is finished and completely&nbsp;sealed</h2><p>Steel and cement now stand between you and the oil. So you lower a gun.</p></div>
+  <div class="beat" data-a=".46" data-b=".92"><h2>Now it is&nbsp;open</h2><p>Shaped charges punch through casing, cement and rock. For the first time, the reservoir can reach the surface.</p><p class="course">Completions</p></div>
+</div></section>
+
+<section data-h="3.4" data-name="Deliver"><div class="stage">
+  <div class="beat wide" data-a=".06" data-b=".95"><h2>Will it flow?</h2><p>One curve is what the reservoir can give. The other is what the tubing needs to lift it 3,445&nbsp;metres. They have to meet. Drain the reservoir and see how long they do.</p>
+    <div class="panel" id="nodePanel"><canvas id="nodeChart" role="img" aria-label="Inflow and outflow curves"></canvas>
+      <div class="ctl"><label for="pr">Pressure <output id="prOut"></output></label><input id="pr" type="range" min="2500" max="6820" step="20" value="6820">
+      <div class="seg" id="tub" role="group" aria-label="Tubing size"></div><button id="lift" aria-pressed="false">Gas lift</button><p class="big" id="nodeSay" role="status"></p><p class="course">Production engineering</p></div></div></div>
+</div></section>
+
+<section data-h="5.4" data-name="Ascent"><div class="stage">
+  <div class="beat" data-a=".05" data-b=".95" id="ascent"><h2 id="regime" aria-live="off"></h2><p id="regimeSay"></p><dl><div><dt>Flowing pressure</dt><dd id="aP"></dd></div><div><dt>Gas in the pipe</dt><dd id="aG"></dd></div></dl></div>
+</div></section>
+
+<section data-h="2" data-name="Surface"><div class="stage">
+  <div class="beat hero end" data-a=".2" data-b="1.3"><h2><span>First</span><span>oil</span></h2><p id="endSay"></p></div>
+</div></section>
+
+<div id="degree" class="paper">
+  <div class="wrap">
+    <h2>The degree, by&nbsp;depth</h2>
+    <p class="lede">Universities teach these as separate courses. In the ground they are one well, and each course answers one question about it.</p>
+    <table><thead><tr><th>Depth</th><th>Course</th><th>The question it answers</th><th>Who asks it at work</th></tr></thead><tbody id="rows"></tbody></table>
+    <h2>The same rock has other&nbsp;jobs</h2>
+    <div class="two"><p><b>Storing carbon.</b> Run the well backwards. You still need porosity to hold the CO₂, a shale to seal it, and an injection pressure that stays below the fracture gradient.</p>
+    <p><b>Making heat.</b> At 35&nbsp;°C per kilometre, this well is already at 83&nbsp;°C. Geothermal engineers use the same drilling, the same logs and the same Darcy’s law to bring up hot water.</p></div>
+    <a class="again" href="#top">Drill it again</a>
+    <footer><h3>What is real here</h3>
+      <p>The well is a composite made for teaching, not a real asset. Hole and pipe widths are exaggerated so you can see inside. Headlines narrow as pressure rises.</p>
+      <p>The instruments calculate live: equivalent mud weight against pore and fracture pressure; Archie’s equation for water saturation; Darcy radial flow; Vogel’s inflow curve below bubble point; and a simplified lift curve with Darcy–Weisbach friction. Flow-regime boundaries are rounded rules of thumb. Use them to learn, not to design a well.</p>
+      <p>Course list drawn from <a href="https://catalog.utexas.edu/undergraduate/engineering/degrees-and-programs/bs-petroleum-engineering/">UT Austin</a>, <a href="https://catalog.mines.edu/undergraduate/academics/degrees/bsinpetroleumengineering/">Colorado School of Mines</a> and <a href="https://www.ku.ac.ae/academics/undergraduate-programs/b-sc-in-petroleum-engineering">Khalifa University</a>. Background: <a href="https://dnicolasespinoza.github.io/node103.html">the mud window</a>, <a href="https://petrowiki.spe.org/Oilwell_performance">oil well performance</a>.</p></footer>
+  </div>
+</div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body></html>
